@@ -53,7 +53,6 @@ const SPECIES: Array<{ id: string; name: string; price: number }> = [
   { id: "begonia", name: "البيغونيا المرقطة", price: 430 },
   { id: "wisteriafall", name: "ويستيريا الستارة", price: 460 },
   { id: "khatmiya", name: "خطمية شجرية", price: 500 },
-  { id: "rainboweuca", name: "كافور قوس قزح", price: 500 },
   { id: "rafflesia", name: "رافليسيا", price: 580 },
   { id: "cloudtree", name: "شجرة الغيوم", price: 640 },
   { id: "dragonblood", name: "شجرة دم التنين", price: 650 },
@@ -167,10 +166,17 @@ function load(): Stored {
       ...base,
       ...parsed,
       settings: { ...base.settings, ...(parsed.settings ?? {}) },
-      unlocked:
-        parsed.unlocked && parsed.unlocked.length > 0
-          ? parsed.unlocked
-          : base.unlocked,
+      unlocked: (() => {
+        const kept = (parsed.unlocked ?? []).filter((id) =>
+          SPECIES.some((s) => s.id === id),
+        );
+        return kept.length > 0 ? kept : base.unlocked;
+      })(),
+      selectedSpecies:
+        parsed.selectedSpecies &&
+        SPECIES.some((s) => s.id === parsed.selectedSpecies)
+          ? parsed.selectedSpecies
+          : base.selectedSpecies,
     };
   } catch {
     return defaults();
