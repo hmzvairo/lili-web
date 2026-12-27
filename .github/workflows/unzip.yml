@@ -1,0 +1,23 @@
+name: Unzip site
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lili-web.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files
+        run: |
+          unzip -o lili-web.zip -d /tmp/site
+          if [ -d /tmp/site/lili-web ]; then cp -a /tmp/site/lili-web/. .; else cp -a /tmp/site/. .; fi
+          rm -f lili-web.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publish Lili website files' || exit 0
+          git push
